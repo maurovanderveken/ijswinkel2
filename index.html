@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJssalon Mauro - Ambachtelijk IJs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    :root {
+      --primary-color: #d4af37;
+      --secondary-color: #1c1c1c;
+      --background-dark: #0f0f0f;
+      --card-background: #1a1a1a;
+      --text-light: #f5f5f5;
+      --border-dark: #333333;
+      --shadow-dark: rgba(0, 0, 0, 0.6);
+    }
+
+    body { font-family: 'Roboto', sans-serif; margin: 0; padding: 0; background-color: var(--background-dark); color: var(--text-light); }
+    header { background-color: var(--secondary-color); color: var(--primary-color); padding: 40px 0; text-align: center; position: relative; box-shadow: 0 4px 10px var(--shadow-dark); }
+    header h1 { font-family: 'Pacifico', cursive; font-size: 3.5em; margin: 0; color: var(--primary-color); }
+
+    .cart-button { position: absolute; top: 20px; right: 20px; background-color: var(--primary-color); color: var(--secondary-color); border: none; padding: 10px 15px; border-radius: 25px; cursor: pointer; font-size: 1.1em; font-weight: bold; box-shadow: 0 2px 6px var(--shadow-dark); transition: all 0.2s ease; }
+    .cart-button:hover { background-color: #b8962e; transform: scale(1.05); }
+    .cart-button:active { transform: scale(0.95); }
+
+    .order-section { background-color: var(--card-background); padding: 30px; border-radius: 10px; max-width: 1000px; margin: 40px auto; box-shadow: 0 4px 10px var(--shadow-dark); }
+    .flavor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .flavor-card { background: var(--secondary-color); border: 1px solid var(--primary-color); border-radius: 10px; padding: 15px; box-shadow: 0 2px 6px var(--shadow-dark); display: flex; flex-direction: column; align-items: center; }
+    .flavor-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #333; }
+    .flavor-card h3 { margin: 10px 0 5px; color: var(--primary-color); }
+    .flavor-card p { margin: 0 0 10px; color: var(--text-light); }
+    .flavor-actions { display: flex; gap: 10px; align-items: center; }
+    .flavor-actions input { width: 60px; padding: 6px; border-radius: 6px; border: 1px solid var(--primary-color); background: var(--card-background); color: var(--text-light); text-align: center; }
+    .flavor-actions button { background-color: var(--primary-color); color: var(--secondary-color); border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.2s ease; }
+    .flavor-actions button:hover { background-color: #b8962e; transform: scale(1.05); }
+    .flavor-actions button:active { transform: scale(0.95); }
+
+    .cart-sidebar { position: fixed; top: 0; right: -400px; width: 350px; height: 100%; background: var(--secondary-color); transition: right 0.3s ease-in-out; z-index: 1000; display: flex; flex-direction: column; box-shadow: -4px 0 10px var(--shadow-dark); color: var(--text-light); }
+    .cart-sidebar.open { right: 0; }
+    .cart-header { position: relative; text-align: center; padding: 15px; border-bottom: 1px solid var(--border-dark); }
+    .cart-header h3 { margin: 0; color: var(--primary-color); font-size: 1.4em; }
+    .close-cart-btn { position: absolute; top: 10px; right: 10px; background: var(--primary-color); color: var(--secondary-color); border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 1.2em; box-shadow: 0 2px 6px var(--shadow-dark); transition: all 0.2s ease; }
+
+    .cart-items { flex-grow: 1; padding: 20px; overflow-y: auto; }
+    .cart-footer { padding: 20px; text-align: right; background: var(--card-background); color: var(--primary-color); font-weight: bold; }
+    .cart-footer p { margin: 0 0 10px; }
+    .checkout-btn { background-color: var(--primary-color); color: var(--secondary-color); border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 1.1em; font-weight: bold; box-shadow: 0 2px 6px var(--shadow-dark); width: 100%; transition: all 0.2s ease; }
+    .checkout-btn:hover { background-color: #b8962e; transform: scale(1.05); }
+    .checkout-btn:active { transform: scale(0.95); }
+
+    .cart-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); visibility: hidden; opacity: 0; transition: opacity 0.3s; z-index: 900; pointer-events: none; }
+    .cart-overlay.open { visibility: visible; opacity: 1; pointer-events: auto; }
+
+    #notification-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; }
+    .notification { background: var(--primary-color); color: var(--secondary-color); padding: 12px 25px; border-radius: 8px; margin-bottom: 10px; opacity: 0; transform: translateY(-20px); transition: opacity 0.4s, transform 0.4s; font-weight: bold; }
+    .notification.show { opacity: 1; transform: translateY(0); }
+
+    .cart-item { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border-dark); }
+    .cart-item-top { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+    .cart-item-details { display: flex; gap: 8px; margin-top: 6px; }
+    .cart-item p { margin: 0; white-space: nowrap; flex-shrink: 0; }
+    .badge { background: var(--primary-color); color: var(--secondary-color); padding: 4px 8px; border-radius: 6px; font-weight: bold; white-space: nowrap; flex-shrink: 0; }
+    .remove-item-btn { background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-weight: bold; flex-shrink: 0; transition: all 0.2s ease; }
+    .remove-item-btn:hover { background: var(--primary-color); color: var(--secondary-color); transform: scale(1.05); }
+    .remove-item-btn:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>IJssalon Mauro</h1>
+      <p>Heerlijk Ambachtelijk IJs, Vers Voor Jou Gemaakt!</p>
+      <button id="open-cart-btn" class="cart-button">
+        <i class="fas fa-shopping-cart"></i> Winkelmandje (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="order-section">
+      <h2>IJsjes-Mauro</h2>
+      <div class="flavor-grid">
+        <div class="flavor-card" data-flavor="vanille">
+          <img src="https://i.imgur.com/cJTOOc5.png" alt="Vanille-ijs" />
+          <h3>Vanille-ijs</h3>
+          <p>€6,00 per liter</p>
+          <div class="flavor-actions">
+            <input type="number" min="1" value="1" />
+            <button class="add-btn">Toevoegen</button>
+          </div>
+        </div>
+        <div class="flavor-card" data-flavor="framboos">
+          <img src="https://i.imgur.com/ZKfIJ0c.png" alt="Frambozen-ijs" />
+          <h3>Frambozen-ijs</h3>
+          <p>€4,50 per liter</p>
+          <div class="flavor-actions">
+            <input type="number" min="1" value="1" />
+            <button class="add-btn">Toevoegen</button>
+          </div>
+        </div>
+        <div class="flavor-card" data-flavor="aardbei">
+          <img src="https://i.imgur.com/tim0a3Z.png" alt="Aardbeien-ijs" />
+          <h3>Aardbeien-ijs</h3>
+          <p>€4,00 per liter</p>
+          <div class="flavor-actions">
+            <input type="number" min="1" value="1" />
+            <button class="add-btn">Toevoegen</button>
+          </div>
+        </div>
+        <div class="flavor-card" data-flavor="speculoos">
+          <img src="https://i.imgur.com/GIkJNso.png" alt="Speculoos-ijs" />
+          <h3>Speculoos-ijs</h3>
+          <p>€3,50 per liter</p>
+          <div class="flavor-actions">
+            <input type="number" min="1" value="1" />
+            <button class="add-btn">Toevoegen</button>
+          </div>
+        </div>
+        <div class="flavor-card" data-flavor="kers">
+          <img src="https://i.imgur.com/pu7VLaH.png" alt="Kersen-ijs" />
+          <h3>Kersen-ijs</h3>
+          <p>€6,50 per liter</p>
+          <div class="flavor-actions">
+            <input type="number" min="1" value="1" />
+            <button class="add-btn">Toevoegen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="cart-sidebar" class="cart-sidebar" aria-hidden="true">
+    <div class="cart-header">
+      <h3>Jouw Winkelmandje</h3>
+      <button id="close-cart-btn" class="close-cart-btn">&times;</button>
+    </div>
+    <div id="cart-items" class="cart-items">
+      <p class="empty-cart-message">Je winkelmandje is leeg.</p>
+    </div>
+    <div class="cart-footer">
+      <p>Totaal: <span id="cart-total">€0,00</span></p>
+      <button id="checkout-btn" class="checkout-btn">Afrekenen</button>
+    </div>
+  </div>
+  <div id="cart-overlay" class="cart-overlay"></div>
+
+  <div id="notification-container"></div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2023 IJssalon Mauro. Alle rechten voorbehouden.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const openCartBtn = document.getElementById('open-cart-btn');
+      const closeCartBtn = document.getElementById('close-cart-btn');
+      const cartSidebar = document.getElementById('cart-sidebar');
+      const cartOverlay = document.getElementById('cart-overlay');
+      const cartItemsContainer = document.getElementById('cart-items');
+      const cartTotalSpan = document.getElementById('cart-total');
+      const cartCountSpan = document.getElementById('cart-count');
+      const emptyCartMessage = document.querySelector('.cart-items .empty-cart-message');
+      const notificationContainer = document.getElementById('notification-container');
+      let notificationTimeout;
+      let cart = [];
+
+      const products = {
+        'vanille': { name: 'Vanille-ijs', price: 6.00 },
+        'framboos': { name: 'Frambozen-ijs', price: 4.50 },
+        'aardbei': { name: 'Aardbeien-ijs', price: 4.00 },
+        'speculoos': { name: 'Speculoos-ijs', price: 3.50 },
+        'kers': { name: 'Kersen-ijs', price: 6.50 }
+      };
+
+      function openCart() {
+        cartSidebar.classList.add('open');
+        cartOverlay.classList.add('open');
+      }
+      function closeCart() {
+        cartSidebar.classList.remove('open');
+        cartOverlay.classList.remove('open');
+      }
+
+      function updateCartUI() {
+        cartItemsContainer.innerHTML = '';
+        let total = 0;
+        let itemCount = 0;
+
+        if (cart.length === 0) {
+          emptyCartMessage.style.display = 'block';
+        } else {
+          emptyCartMessage.style.display = 'none';
+          cart.forEach((item, index) => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            itemCount += item.quantity;
+
+            const cartItemDiv = document.createElement('div');
+            cartItemDiv.classList.add('cart-item');
+            cartItemDiv.innerHTML = `
+              <div class="cart-item-top">
+                <p>🍦 ${item.name}</p>
+                <button class="remove-item-btn" data-index="${index}">&times;</button>
+              </div>
+              <div class="cart-item-details">
+                <span class="badge">🔢 ${item.quantity}L</span>
+                <span class="badge">💰 €${itemTotal.toFixed(2)}</span>
+              </div>
+            `;
+            cartItemsContainer.appendChild(cartItemDiv);
+          });
+
+          document.querySelectorAll('.remove-item-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+              const index = e.target.dataset.index;
+              cart.splice(index, 1);
+              updateCartUI();
+            });
+          });
+        }
+        cartTotalSpan.textContent = `€${total.toFixed(2)}`;
+        cartCountSpan.textContent = itemCount;
+      }
+
+      function showNotification(message) {
+        if (notificationContainer.firstChild) {
+          notificationContainer.firstChild.remove();
+          clearTimeout(notificationTimeout);
+        }
+        const div = document.createElement('div');
+        div.classList.add('notification');
+        div.textContent = message;
+        notificationContainer.appendChild(div);
+        setTimeout(() => div.classList.add('show'), 10);
+        notificationTimeout = setTimeout(() => {
+          div.classList.remove('show');
+          div.addEventListener('transitionend', () => div.remove(), { once: true });
+        }, 3000);
+      }
+
+      openCartBtn.addEventListener('click', openCart);
+      closeCartBtn.addEventListener('click', closeCart);
+      cartOverlay.addEventListener('click', closeCart);
+
+      document.querySelectorAll('.flavor-card').forEach(card => {
+        const flavorKey = card.dataset.flavor;
+        const input = card.querySelector('input');
+        const btn = card.querySelector('.add-btn');
+
+        btn.addEventListener('click', () => {
+          const quantity = parseInt(input.value, 10);
+          if (quantity > 0) {
+            const product = products[flavorKey];
+            cart.push({ ...product, quantity });
+            updateCartUI();
+            showNotification(`${product.name} toegevoegd (${quantity}L)`);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
